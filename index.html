@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate Advanced Web Calculator</title>
+
+<!-- External Libraries -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.11.0/math.min.js"></script>
+<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+
+<style>
+:root {
+  --primary: #007bff;
+  --dark: #222;
+  --light: #f9f9f9;
+  --accent: #17a2b8;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #1e1e2f, #252542);
+  color: #fff;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+  padding: 30px;
+  transition: 0.3s;
+}
+
+body.light {
+  background: #f9f9f9;
+  color: #111;
+}
+
+.calculator {
+  position: relative;
+  background: rgba(255,255,255,0.05);
+  padding: 20px 20px 50px 20px;
+  border-radius: 20px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  width: 420px;
+  transition: 0.3s;
+  text-align: center;
+}
+
+body.light .calculator {
+  background: #fff;
+  color: #111;
+}
+
+h1,h2 {
+  margin-bottom: 15px;
+}
+
+input, select {
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+button {
+  padding: 15px;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  background: var(--primary);
+  color: white;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+button:hover { background: var(--accent); transform: scale(1.05); }
+
+.result {
+  margin-top: 15px;
+  background: #111;
+  padding: 10px;
+  border-radius: 10px;
+  min-height: 60px;
+  font-size: 16px;
+  overflow-x: auto;
+  transition: 0.3s;
+}
+
+body.light .result { background: #eee; color: #111; }
+
+#graph {
+  margin-top: 15px;
+  height: 300px;
+  background: #111;
+  border-radius: 12px;
+  padding: 5px;
+  transition: 0.3s;
+}
+
+body.light #graph { background: #eee; color: #111; }
+
+.toggle-btn {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent);
+  color: white;
+  cursor: pointer;
+  transition: 0.3s;
+  font-weight: bold;
+}
+.toggle-btn:hover { background: var(--primary); }
+
+.footer {
+  margin-top: 20px;
+  font-size: 12px;
+  color: #aaa;
+  text-align: center;
+}
+
+.user-image {
+  margin: 15px 0;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #17a2b8;
+  transition: 0.3s;
+}
+
+body.light .user-image { border: 2px solid #007bff; }
+
+.privacy-panel {
+  display:none;
+  margin-top:10px;
+  background: rgba(0,0,0,0.2);
+  padding:10px;
+  border-radius:8px;
+  font-size:12px;
+  text-align:left;
+}
+
+body.light .privacy-panel { background: rgba(200,200,200,0.3); }
+</style>
+</head>
+<body>
+<div class="calculator">
+  <button class="toggle-btn" onclick="toggleTheme()">🌙</button>
+  <h1>Ultimate Web Calculator</h1>
+
+  <img src="C:/Users/hp/OneDrive/Pictures/Camera Roll/WIN_20251002_13_10_19_Pro.jpg" alt="Developer" class="user-image">
+
+  <!-- Display -->
+  <input id="display" placeholder="Enter expression (e.g. sin(pi/2)+3i, diff(x^2,x), x+y+z)">
+
+  <!-- Buttons -->
+  <div class="buttons">
+    <button onclick="clearDisplay()">C</button>
+    <button onclick="backspace()">⌫</button>
+    <button onclick="insert('(')">(</button>
+    <button onclick="insert(')')">)</button>
+
+    <button onclick="insert('+')">+</button>
+    <button onclick="insert('-')">−</button>
+    <button onclick="insert('*')">×</button>
+    <button onclick="insert('/')">÷</button>
+
+    <button onclick="insert('sin(')">sin</button>
+    <button onclick="insert('cos(')">cos</button>
+    <button onclick="insert('tan(')">tan</button>
+    <button onclick="insert('log(')">log</button>
+
+    <button onclick="insert('exp(')">exp</button>
+    <button onclick="insert('sqrt(')">√</button>
+    <button onclick="insert('i')">i</button>
+    <button onclick="insert('^')">^</button>
+
+    <button onclick="insert('diff(')">d/dx</button>
+    <button onclick="insert('integrate(')">∫</button>
+    <button onclick="insert('limit(')">lim</button>
+    <button onclick="calculate()">=</button>
+  </div>
+
+  <!-- Multilingual -->
+  <select id="language" onchange="changeLanguage()">
+    <option value="en">English</option>
+    <option value="de">Deutsch</option>
+  </select>
+
+  <!-- Unit Conversion -->
+  <h2>Unit Conversion</h2>
+  <input id="unitInput" placeholder="Enter value (e.g. 10 km)">
+  <select id="unitFrom"><option>km</option><option>m</option><option>kg</option><option>lb</option><option>C</option><option>F</option></select>
+  <select id="unitTo"><option>m</option><option>km</option><option>lb</option><option>kg</option><option>F</option><option>C</option></select>
+  <button onclick="convertUnit()">Convert</button>
+  <div id="unitResult" class="result"></div>
+
+  <div class="result" id="result"></div>
+
+  <h2>Graph Plotter</h2>
+  <input id="graphInput" placeholder="Enter function of x (e.g. sin(x), x^2)">
+  <button onclick="plotGraph()">Plot</button>
+  <div id="graph"></div>
+
+  <button onclick="exportResults()">Export Results</button>
+  <button onclick="togglePrivacy()">Privacy & Terms</button>
+
+  <div class="privacy-panel" id="privacyPanel">
+    <b>Privacy Policy:</b> This calculator does not collect any personal data. All calculations are processed locally.
+    <br><br>
+    <b>Terms of Use:</b> Use for personal or educational purposes only. Dessalegn Birhanie is not responsible for misuse.
+  </div>
+
+  <div class="footer">
+    &copy; 2025 Dessalegn Birhanie | Gondar University, Ethiopia | All rights reserved | Code Date: 02-Oct-2025
+  </div>
+</div>
+
+<script>
+// Core calculator
+let history = [];
+
+function insert(val){document.getElementById("display").value+=val;}
+function clearDisplay(){document.getElementById("display").value=""; document.getElementById("result").innerText="";}
+function backspace(){let c=document.getElementById("display").value; document.getElementById("display").value=c.substring(0,c.length-1);}
+
+function calculate(){
+  let input=document.getElementById("display").value;
+  try{
+    let scope={x:1,y:2,z:3,i:math.complex(0,1)};
+    let result=math.evaluate(input,scope);
+    document.getElementById("result").innerText=result.toString();
+    history.push({input,result});
+  }catch(err){
+    document.getElementById("result").innerText="Error: "+err.message+"\nCheck syntax or use parentheses";
+  }
+}
+
+// Dark/Light
+function toggleTheme(){document.body.classList.toggle("light");}
+
+// Privacy Panel
+function togglePrivacy(){
+  const panel=document.getElementById("privacyPanel");
+  panel.style.display=(panel.style.display==="none")?"block":"none";
+}
+
+// Graph
+function plotGraph(){
+  let expr=document.getElementById("graphInput").value;
+  try{
+    let xVals=math.range(-10,10,0.1).toArray();
+    let yVals=[];
+    let validY=[];
+    xVals.forEach(x=>{try{let y=math.evaluate(expr,{x:x}); if(typeof y==="number" && isFinite(y)){yVals.push(y); validY.push(y);} else{yVals.push(NaN);}}catch{yVals.push(NaN);}});
+    let domain=[]; xVals.forEach((x,i)=>{if(!isNaN(yVals[i])) domain.push(x);});
+    let domainText=domain.length>0? `[${Math.min(...domain).toFixed(2)}, ${Math.max(...domain).toFixed(2)}]`:"Not well-defined";
+    let rangeText=validY.length>0? `[${Math.min(...validY).toFixed(2)}, ${Math.max(...validY).toFixed(2)}]`:"Not well-defined";
+    document.getElementById("result").innerHTML=`<b>Domain:</b> ${domainText} <br> <b>Range:</b> ${rangeText}`;
+    let trace={x:xVals,y:yVals,type:'scatter',mode:'lines',line:{color:'#17a2b8',width:2}};
+    let layout={margin:{t:20},paper_bgcolor:'#111',plot_bgcolor:'#111',font:{color:'#fff'}};
+    Plotly.newPlot('graph',[trace],layout,{responsive:true});
+  }catch(err){alert("Graph Error: "+err.message);}
+}
+
+// Export
+function exportResults(){
+  let text=history.map(h=>`${h.input} = ${h.result}`).join("\n");
+  let blob=new Blob([text],{type:"text/plain"});
+  let a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="results.txt"; a.click();
+}
+
+// Voice Input
+function startVoice(){
+  if('webkitSpeechRecognition' in window){
+    let recognition=new webkitSpeechRecognition();
+    recognition.lang='en-US';
+    recognition.onresult=function(e){
+      document.getElementById("display").value+=e.results[0][0].transcript;
+    };
+    recognition.start();
+  }else alert("Voice input not supported");
+}
+
+// Multilingual
+function changeLanguage(){
+  let lang=document.getElementById("language").value;
+  if(lang==='de'){alert("Deutsch language mode activated (interface not fully translated yet).");}
+}
+
+// Unit Conversion
+function convertUnit(){
+  let val=document.getElementById("unitInput").value;
+  let from=document.getElementById("unitFrom").value;
+  let to=document.getElementById("unitTo").value;
+  let num=parseFloat(val);
+  if(isNaN(num)){document.getElementById("unitResult").innerText="Invalid input"; return;}
+  let res=num;
+  // basic conversions
+  if(from==='km' && to==='m') res=num*1000;
+  else if(from==='m' && to==='km') res=num/1000;
+  else if(from==='kg' && to==='lb') res=num*2.20462;
+  else if(from==='lb' && to==='kg') res=num/2.20462;
+  else if(from==='C' && to==='F') res=(num*9/5)+32;
+  else if(from==='F' && to==='C') res=(num-32)*5/9;
+  document.getElementById("unitResult").innerText=res;
+}
+</script>
+</body>
+</html>
